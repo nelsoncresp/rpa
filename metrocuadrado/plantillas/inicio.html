@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block titulo %}Radar BAQ | Arriendos en Barranquilla{% endblock %}
+{% block apa_strip %}{% endblock %}
+{% block contenido %}
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">RADAR DE MERCADO RESIDENCIAL · BARRANQUILLA</p>
+    <h1 class="hero-titulo">¿Qué arriendo estás buscando?</h1>
+    <p class="hero-sub">Consulta <strong>{{ total }}</strong> propiedades guardadas con lenguaje natural. Calculamos canon + administración automáticamente.</p>
+
+    <form id="form-apa" class="hero-form" novalidate>
+      <div class="hero-input-wrap">
+        <span class="hero-icon" aria-hidden="true">⎋</span>
+        <input class="hero-input form-control" id="texto-apa" name="texto" type="text" placeholder="Ej. Apartamento de 2 habitaciones amoblado en Villa Santos hasta 1,5 millones" autocomplete="off">
+        <button class="hero-btn btn btn-primary" type="submit">Interpretar y buscar <span aria-hidden="true">→</span></button>
+      </div>
+      <div id="apa-estado" class="apa-estado" aria-live="polite"></div>
+    </form>
+
+    <div class="hero-memoria">
+      {% if memoria and memoria.texto %}
+      <a class="mem-pill" href="/resultados?consulta={{ memoria.texto|urlencode }}">
+        <span class="mem-label">Continuar:</span>
+        <span class="mem-texto">«{{ memoria.texto }}»</span>
+        <span class="mem-arrow" aria-hidden="true">↗</span>
+      </a>
+      {% else %}
+      <span class="mem-pill mem-pill-vacio">Sin búsquedas recientes</span>
+      {% endif %}
+      <span class="mem-separador">·</span>
+      <span class="mem-label">Probar con:</span>
+      <button type="button" class="mem-chip" onclick="document.getElementById('texto-apa').value='2 habitaciones en Villa Santos hasta 1,5 millones';document.getElementById('texto-apa').focus();">2 hab. en Villa Santos hasta 1.5M</button>
+      <button type="button" class="mem-chip" onclick="document.getElementById('texto-apa').value='Estrato 4 con mascota';document.getElementById('texto-apa').focus();">Estrato 4 con mascota</button>
+    </div>
+  </div>
+</section>
+
+<section class="bento-grid" aria-label="Centro de comando">
+  <div class="bento-col bento-col-1">
+    <article class="card card-dark">
+      <div class="card-header">
+        <span class="card-kind">Pulso del Mercado</span>
+      </div>
+      <div class="card-body">
+        <div class="pulso-mediana">
+          <span class="pulso-label">Mediana del inventario</span>
+          <strong class="pulso-valor">{% if mediana_costo is not none %}{{ mediana_costo|cop }}{% else %}Sin datos{% endif %}</strong>
+          <span class="pulso-sub">Costo total típico · canon + administración</span>
+        </div>
+        <hr class="pulso-rule">
+        <div class="pulso-minis">
+          <div class="pulso-mini">
+            <strong class="pulso-numero">{{ total }}</strong>
+            <span class="pulso-texto">Avisos en archivo</span>
+          </div>
+          <div class="pulso-mini pulso-mini-div">
+            <strong class="pulso-numero">{{ busquedas|length }}</strong>
+            <span class="pulso-texto">Búsquedas recientes</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <a href="/resultados" class="footer-link">Explorar los {{ total }} avisos <span aria-hidden="true">→</span></a>
+      </div>
+    </article>
+  </div>
+
+  <div class="bento-col bento-col-2">
+    <article class="card card-white card-rpa">
+      <div class="card-header">
+        <span class="card-kind">Motor RPA</span>
+        <span class="card-badge">Listo</span>
+      </div>
+      <div class="card-body">
+        <h3 class="card-titulo">Actualizar inventario</h3>
+        <p class="card-sub">Recopila avisos publicados en este equipo.</p>
+
+        <div class="segmento">
+          <span class="seg-label">Avisos por recopilar</span>
+          <div class="seg-buttons">
+            <button type="button" class="seg-btn seg-activo">20</button>
+            <button type="button" class="seg-btn">50</button>
+            <button type="button" class="seg-btn">80</button>
+            <button type="button" class="seg-btn">100</button>
+          </div>
+          <input type="hidden" name="limite" value="80">
+        </div>
+
+        <details class="acordeon">
+          <summary class="acordeon-summary">⚙ Configuración avanzada</summary>
+          <div class="acordeon-body">
+            <label class="detalle-label">
+              <input type="checkbox" name="detalles" value="3" checked>
+              Detalles por leer: 3
+            </label>
+            <label class="detalle-label">
+              <input type="checkbox" name="leer_detalle" value="true" checked>
+              Incluir información de detalle
+            </label>
+          </div>
+        </details>
+
+        <form class="form-rpa" hx-post="/buscar" hx-target="#progreso" hx-swap="innerHTML">
+          <input type="hidden" name="limite" value="80">
+          <input type="hidden" name="detalles" value="3">
+          <input type="hidden" name="leer_detalle" value="true">
+          <button class="btn-rpa" type="submit">Iniciar captura en portales <span aria-hidden="true">→</span></button>
+        </form>
+      </div>
+    </article>
+  </div>
+
+  <div class="bento-col bento-col-3">
+    <article class="card card-white card-bitacora">
+      <div class="card-header">
+        <span class="card-kind">Bitácora de Capturas</span>
+      </div>
+      <div class="card-body">
+        {% if busquedas %}
+        <ul class="bitacora-lista">
+          {% for busqueda in busquedas %}
+          <li class="bitacora-item">
+            <span class="bitacora-fecha">{{ busqueda.fecha[:16].replace("T", " ") }}</span>
+            <span class="bitacora-hallazgo"><strong>{{ busqueda.total }} avisos</strong> <span>·</span> <strong>{{ busqueda.nuevos }} nuevos</strong></span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="bitacora-vacio">El registro aparecerá después de la primera captura.</div>
+        {% endif %}
+      </div>
+      <div class="card-footer">
+        {% if hay_extraccion_local %}
+        <form method="post" action="/importar" class="footer-form">
+          <button class="footer-btn" type="submit">Ver última extracción en inventario <span aria-hidden="true">→</span></button>
+        </form>
+        {% else %}
+        <span class="footer-vacio">Sin extracciones locales</span>
+        {% endif %}
+      </div>
+    </article>
+  </div>
+</section>
+
+{% endblock %}

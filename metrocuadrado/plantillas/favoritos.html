@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Guardados | Radar BAQ{% endblock %}
+{% block contenido %}
+<header class="inventory-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-index">03</span> SELECCIÓN PERSONAL <span class="eyebrow-divider">/</span> BARRANQUILLA</p>
+    <h1>Avisos guardados</h1>
+    <p class="page-subtitle">Opciones marcadas para volver a revisar y comparar.</p>
+  </div>
+  <div class="inventory-total"><strong>{{ inmuebles|length }}</strong><span>avisos<br>guardados</span></div>
+</header>
+{% if inmuebles %}
+<div class="listing-heading">
+  <span>SELECCIÓN PERSONAL</span>
+  <span>{{ inmuebles|length }} REGISTROS</span>
+</div>
+<div class="listing-grid">
+  {% for inmueble in inmuebles %}
+  {% include "_tarjeta.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <span class="empty-mark">03 / 00</span>
+  <h2>Tu selección está vacía</h2>
+  <p>Guarda desde el inventario los avisos que quieras comparar con calma.</p>
+  <a class="btn btn-primary" href="/resultados">Abrir inventario</a>
+</div>
+{% endif %}
+{% endblock %}

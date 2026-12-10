@@ -1,0 +1,59 @@
+<article class="property-record" id="tarjeta-{{ inmueble.id }}">
+  <div class="property-photo">
+    {% if inmueble.imagen %}
+    <img src="{{ inmueble.imagen }}" alt="Fotografía de {{ inmueble.titulo }}" loading="lazy">
+    {% else %}
+    <span>Imagen no disponible</span>
+    {% endif %}
+  </div>
+  <div class="property-information">
+    <div class="property-record-top">
+      <form method="post" action="/favoritos/{{ inmueble.id }}" hx-post="/favoritos/{{ inmueble.id }}" hx-target="#tarjeta-{{ inmueble.id }}" hx-swap="outerHTML">
+        <input type="hidden" name="favorito" value="{{ 'false' if inmueble.id in favoritos else 'true' }}">
+        <button class="favorite-button {% if inmueble.id in favoritos %}is-saved{% endif %}" type="submit" aria-label="{{ 'Quitar de guardados' if inmueble.id in favoritos else 'Guardar este aviso' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+          {{ "Guardado" if inmueble.id in favoritos else "Guardar" }}
+        </button>
+      </form>
+    </div>
+    <h2 class="property-title">{{ inmueble.titulo or "Apartamento en arriendo" }}</h2>
+    <p class="property-location"><span aria-hidden="true">⌖</span> {{ inmueble.barrio or "Barrio no especificado" }}{% if inmueble.zona %}, {{ inmueble.zona }}{% endif %}</p>
+    {% if inmueble.area is not none or inmueble.habitaciones is not none or inmueble.banos is not none or inmueble.garaje is not none or inmueble.estrato is not none %}
+    <div class="property-facts" aria-label="Características del inmueble">
+      {% if inmueble.area is not none %}<span class="fact" title="Área"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><strong>{{ "%g"|format(inmueble.area) ~ " m²" }}</strong></span>{% endif %}
+      {% if inmueble.habitaciones is not none %}<span class="fact" title="Habitaciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7M3 18h18M3 15h18M7 10V8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2"/></svg><strong>{{ inmueble.habitaciones }}</strong></span>{% endif %}
+      {% if inmueble.banos is not none %}<span class="fact" title="Baños"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v1a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-1Z"/><path d="M6 12V6a2 2 0 0 1 2-2h1M7 21l-1 1M17 21l1 1"/></svg><strong>{{ inmueble.banos }}</strong></span>{% endif %}
+      {% if inmueble.garaje is not none %}<span class="fact" title="Garaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="7" rx="2"/><path d="M7 10l1.5-4h7L17 10M7 20v-3M17 20v-3"/></svg><strong>{{ inmueble.garaje }}</strong></span>{% endif %}
+      {% if inmueble.estrato is not none %}<span class="fact" title="Estrato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 13l9 5 9-5"/></svg><strong>{{ inmueble.estrato }}</strong></span>{% endif %}
+    </div>
+    {% endif %}
+    {% if inmueble.amoblado is not none or inmueble.mascotas is not none %}
+    <div class="property-tags">
+      {% if inmueble.amoblado is not none %}<span>Amoblado: <strong>{{ "Sí" if inmueble.amoblado is sameas true else "No" }}</strong></span>{% endif %}
+      {% if inmueble.mascotas is not none %}<span>Mascotas: <strong>{{ "Sí" if inmueble.mascotas is sameas true else "No" }}</strong></span>{% endif %}
+    </div>
+    {% endif %}
+    {% if inmueble.motivos %}
+    <div class="property-motives">
+      <span class="property-motives-label">Coincidencias:</span>
+      {% for motivo in inmueble.motivos[:2] %}<span class="property-motive">{{ motivo }}</span>{% endfor %}
+    </div>
+    {% endif %}
+    {% if inmueble.explicacion %}
+    <p class="property-explanation">Por qué destaca: {{ inmueble.explicacion }}</p>
+    {% endif %}
+    {% if inmueble.burbuja %}
+    <p class="favorite-bubble" role="status">Guardado: {{ inmueble.burbuja }}</p>
+    {% endif %}
+  </div>
+  <aside class="property-financial">
+    <span class="financial-label">COSTO TOTAL <span>/ MES</span></span>
+    <strong class="financial-total">{{ inmueble.costo_total|cop }}</strong>
+    {% if inmueble.costo_total is none %}
+    <span class="financial-status">Pendiente de verificar</span>
+    {% elif inmueble.precio is not none %}
+    <span class="financial-status">Canon {{ inmueble.precio|cop }}</span>
+    {% endif %}
+    <a href="/inmueble/{{ inmueble.id }}" class="btn btn-primary">Ver ficha</a>
+  </aside>
+</article>

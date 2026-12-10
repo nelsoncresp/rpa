@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block titulo %}Inventario | Radar BAQ{% endblock %}
+{% block contenido %}
+<header class="inventory-heading">
+  <div>
+    <p class="eyebrow"><span class="eyebrow-index">02</span> ARCHIVO DE MERCADO <span class="eyebrow-divider">/</span> BARRANQUILLA</p>
+    <h1>Inventario de arriendo</h1>
+    <p class="page-subtitle">Compara el costo completo y las condiciones declaradas en cada aviso.</p>
+  </div>
+  <div class="inventory-total"><strong>{{ total_filtrados if total_filtrados is defined else inmuebles|length }}</strong><span>avisos filtrados<br>de {{ total_sin_filtrar }} guardados{% if paginas is defined and paginas > 1 %} · pág. {{ pagina }}/{{ paginas }}{% endif %}</span></div>
+</header>
+<section class="panel apa-panel apa-panel-compacto" aria-labelledby="titulo-apa-resultados">
+  <div class="panel-heading">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-index">APA</span><span class="eyebrow-divider">/</span> BÚSQUEDA POR FRASE</p>
+      <h2 id="titulo-apa-resultados">Buscar con otra frase</h2>
+    </div>
+    <button type="button" class="btn btn-outline filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filtros-manuales">
+      <span class="filter-toggle-icon" aria-hidden="true">▼</span>
+      <span class="filter-toggle-label">Filtros manuales</span>
+      <span class="filter-count" id="filter-count">0</span>
+    </button>
+  </div>
+  {% if consulta %}
+  <p class="apa-interpretado">Interpretado: «{{ consulta }}»</p>
+  {% endif %}
+  <form id="form-apa" class="apa-form" novalidate>
+    <div class="apa-form-row">
+      <div class="field apa-field">
+        <label for="texto-apa">Describe el arriendo que buscas</label>
+        <input class="form-control" id="texto-apa" name="texto" type="text" value="{{ consulta or '' }}" placeholder="Ej. 2 habitaciones amoblado hasta 1,5 millones" autocomplete="off">
+      </div>
+      <button class="btn btn-primary apa-submit" type="submit">Interpretar y ver resultados</button>
+    </div>
+    <div id="apa-estado" class="apa-estado" aria-live="polite"></div>
+  </form>
+</section>
+<form class="filter-panel filter-form mb-4 collapsed" id="filtros-manuales" method="get" action="/resultados">
+  <input type="hidden" name="pagina" value="1">
+  {% if por_pagina is defined %}<input type="hidden" name="por_pagina" value="{{ por_pagina }}">{% endif %}
+  <div class="filter-heading">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-index">FILTRO</span><span class="eyebrow-divider">/</span> CRITERIOS DE SELECCIÓN</p>
+      <h2>Ajustar búsqueda</h2>
+    </div>
+    <a class="clear-filters" href="/resultados?costo_max=">Restablecer</a>
+  </div>
+  <div class="row g-3">
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="costo-min">Costo total desde</label>
+      <input class="form-control" id="costo-min" name="costo_min" type="number" min="0" value="{{ filtros.costo_min or '' }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="costo-max">Costo total hasta</label>
+      <input class="form-control" id="costo-max" name="costo_max" type="number" min="0" value="{{ filtros.costo_max if filtros.costo_max is not none else '' }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="habitaciones">Habitaciones mín.</label>
+      <input class="form-control" id="habitaciones" name="habitaciones_min" type="number" min="0" value="{{ filtros.habitaciones_min or '' }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="habitaciones-max">Habitaciones máx.</label>
+      <input class="form-control" id="habitaciones-max" name="habitaciones_max" type="number" min="0" value="{{ filtros.habitaciones_max or '' }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="banos">Baños mín.</label>
+      <input class="form-control" id="banos" name="banos_min" type="number" min="0" value="{{ filtros.banos_min or '' }}">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="banos-max">Baños máx.</label>
+      <input class="form-control" id="banos-max" name="banos_max" type="number" min="0" value="{{ filtros.banos_max or '' }}">
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="barrio">Barrio o zona</label>
+      <input class="form-control" id="barrio" name="barrio" value="{{ filtros.barrio }}" placeholder="Ej. Villa Santos">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="estrato">Estrato</label>
+      <select class="form-select" id="estrato" name="estrato">
+        <option value="">Todos</option>
+        {% for opcion in range(1, 7) %}
+        <option value="{{ opcion }}" {% if filtros.estrato == opcion %}selected{% endif %}>{{ opcion }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="amoblado">Amoblado</label>
+      <select class="form-select" id="amoblado" name="amoblado">
+        <option value="">Todos</option>
+        <option value="true" {% if filtros.amoblado == "true" %}selected{% endif %}>Sí</option>
+        <option value="false" {% if filtros.amoblado == "false" %}selected{% endif %}>No</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="mascotas">Mascotas</label>
+      <select class="form-select" id="mascotas" name="mascotas">
+        <option value="">Todas</option>
+        <option value="true" {% if filtros.mascotas == "true" %}selected{% endif %}>Acepta</option>
+        <option value="false" {% if filtros.mascotas == "false" %}selected{% endif %}>No acepta</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-2">
+      <label class="form-label" for="palabra">Palabra clave</label>
+      <input class="form-control" id="palabra" name="palabra" value="{{ filtros.palabra }}">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="area-min">Área mín. (m²)</label>
+      <input class="form-control" id="area-min" name="area_min" type="number" min="0" value="{{ filtros.area_min or '' }}">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label" for="orden">Ordenar por</label>
+      <select class="form-select" id="orden" name="orden">
+        <option value="" {% if not filtros.orden %}selected{% endif %}>Costo total (menor primero)</option>
+        <option value="nuevo" {% if filtros.orden == "nuevo" %}selected{% endif %}>Más recientes</option>
+      </select>
+    </div>
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary" id="aplicar-filtros" type="submit" aria-describedby="filtro-ayuda">Aplicar filtros</button>
+      <a class="btn btn-secondary-action" href="/exportar.csv?costo_min={{ filtros.costo_min or '' }}&costo_max={{ filtros.costo_max or '' }}&habitaciones_min={{ filtros.habitaciones_min or '' }}&habitaciones_max={{ filtros.habitaciones_max or '' }}&banos_min={{ filtros.banos_min or '' }}&banos_max={{ filtros.banos_max or '' }}&barrio={{ filtros.barrio|urlencode }}&estrato={{ filtros.estrato or '' }}&amoblado={{ filtros.amoblado or '' }}&mascotas={{ filtros.mascotas or '' }}&palabra={{ filtros.palabra|urlencode }}&area_min={{ filtros.area_min or '' }}">Exportar CSV filtrado</a>
+      <span class="filter-hint" id="filtro-ayuda">Escribe o elige un criterio para aplicar.</span>
+    </div>
+  </div>
+</form>
+{% if inmuebles %}
+<div class="listing-heading">
+  <span>AVISOS DISPONIBLES</span>
+  <span>{% if paginas is defined and paginas > 1 %}PÁGINA {{ pagina }} DE {{ paginas }} · {% endif %}{{ total_filtrados if total_filtrados is defined else inmuebles|length }} REGISTROS</span>
+</div>
+<div class="listing-grid" id="resultados">
+  {% for inmueble in inmuebles %}
+  {% include "_tarjeta.html" %}
+  {% endfor %}
+</div>
+{% if paginas is defined and paginas > 1 %}
+<nav class="pagination-bar" aria-label="Paginación de resultados">
+  {% set qs_base = "?costo_min=" ~ (filtros.costo_min or "") ~ "&costo_max=" ~ (filtros.costo_max or "") ~ "&habitaciones_min=" ~ (filtros.habitaciones_min or "") ~ "&habitaciones_max=" ~ (filtros.habitaciones_max or "") ~ "&banos_min=" ~ (filtros.banos_min or "") ~ "&banos_max=" ~ (filtros.banos_max or "") ~ "&barrio=" ~ (filtros.barrio|urlencode) ~ "&estrato=" ~ (filtros.estrato or "") ~ "&amoblado=" ~ (filtros.amoblado or "") ~ "&mascotas=" ~ (filtros.mascotas or "") ~ "&palabra=" ~ (filtros.palabra|urlencode) ~ "&area_min=" ~ (filtros.area_min or "") ~ "&orden=" ~ (filtros.orden or "") ~ "&consulta=" ~ ((consulta or "")|urlencode) ~ "&por_pagina=" ~ por_pagina ~ "&pagina=" %}
+  {% if pagina > 1 %}
+  <a href="/resultados{{ qs_base }}{{ pagina - 1 }}">← Anterior</a>
+  {% else %}
+  <span class="is-disabled">← Anterior</span>
+  {% endif %}
+  <span class="pagination-current">Página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina < paginas %}
+  <a href="/resultados{{ qs_base }}{{ pagina + 1 }}">Siguiente →</a>
+  {% else %}
+  <span class="is-disabled">Siguiente →</span>
+  {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty-state">
+  <span class="empty-mark">SIN COINCIDENCIAS</span>
+  {% if pendientes_costo %}
+  <h2>No hay costos confirmados dentro de este rango</h2>
+  <p>{{ pendientes_total if pendientes_total is defined else pendientes_costo|length }} avisos no tienen costo total calculado y no se pueden confirmar{% if filtros.costo_max is not none %} contra tu tope de {{ filtros.costo_max|cop }}{% elif filtros.costo_min is not none %} sobre tu costo mínimo de {{ filtros.costo_min|cop }}{% endif %}. Están abajo como «por verificar», no como coincidencias.</p>
+  {% else %}
+  <h2>No hay avisos para estos criterios</h2>
+  {% if consulta %}
+  <p>Buscaste «{{ consulta }}». No hay avisos que coincidan con esos filtros en tu inventario.</p>
+  {% elif filtros.costo_max is not none %}
+  <p>No hay avisos con costo total hasta {{ filtros.costo_max|cop }}.{% if costo_min_inventario is not none %} El aviso más barato de tu inventario cuesta {{ costo_min_inventario|cop }}.{% endif %}</p>
+  {% elif filtros.costo_min is not none %}
+  <p>No hay avisos con costo total desde {{ filtros.costo_min|cop }}.{% if costo_min_inventario is not none %} El aviso más barato de tu inventario cuesta {{ costo_min_inventario|cop }}.{% endif %}</p>
+  {% else %}
+  <p>No hay avisos que coincidan con esos filtros.</p>
+  {% endif %}
+  {% endif %}
+  <div class="empty-actions">
+    <a class="btn btn-primary" href="/resultados?costo_max=">Ver todo el inventario <span aria-hidden="true">→</span></a>
+    <a class="btn btn-secondary-action" href="/resultados">Restablecer filtros</a>
+  </div>
+</div>
+{% endif %}
+{% if pendientes_costo %}
+<section class="pending-cost-section" id="pendientes">
+  <header class="pending-cost-heading">
+    <div>
+      <p class="eyebrow"><span class="eyebrow-index">PENDIENTES</span><span class="eyebrow-divider">/</span> COSTO TOTAL NO CALCULABLE</p>
+      <h2>Avisos por verificar <span>{{ pendientes_total if pendientes_total is defined else pendientes_costo|length }}</span></h2>
+      <p>No tienen costo total calculado: no se pueden confirmar{% if filtros.costo_max is not none %} contra tu tope de {{ filtros.costo_max|cop }}{% elif filtros.costo_min is not none %} sobre tu costo mínimo de {{ filtros.costo_min|cop }}{% endif %} hasta verificar canon y administración.</p>
+    </div>
+    <a class="pending-action" href="/">Volver al panel y aumentar detalles <span aria-hidden="true">→</span></a>
+  </header>
+  <div class="listing-grid">
+    {% for inmueble in pendientes_costo %}
+    {% include "_tarjeta.html" %}
+    {% endfor %}
+  </div>
+  {% if pendientes_total is defined and pendientes_total > pendientes_costo|length %}
+  <p class="apa-nota">Mostrando {{ pendientes_costo|length }} de {{ pendientes_total }} avisos por verificar.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

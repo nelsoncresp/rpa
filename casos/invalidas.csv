@@ -1,0 +1,4 @@
+nombre_completo,correo,direccion_actual,direccion_permanente
+Correo Inválido,correo-sin-arroba,"Calle 1 #2-3, Bogotá","Carrera 4 #5-6, Cali"
+Sin Dirección Permanente,sin.direccion@example.com,"Calle 7 #8-9, Medellín",
+Todo Vacío,,,

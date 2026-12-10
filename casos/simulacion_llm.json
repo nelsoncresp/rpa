@@ -1,0 +1,57 @@
+{
+  "M001": {
+    "estado": "APROBADA",
+    "datos": {
+      "nombre_completo": "Ana María Torres",
+      "correo": "ana.torres@example.com",
+      "direccion_actual": "Calle 10 #5-23, Bogotá",
+      "direccion_permanente": "Carrera 45 #12-08, Medellín"
+    },
+    "faltantes": [],
+    "motivo": "Los cuatro campos están completos y el correo es válido."
+  },
+  "M002": {
+    "estado": "RECHAZADA",
+    "datos": {
+      "nombre_completo": "Carlos Gómez",
+      "correo": "carlos.gomez@example.com",
+      "direccion_actual": "Av. Siempre Viva 742, Cali",
+      "direccion_permanente": null
+    },
+    "faltantes": ["direccion_permanente"],
+    "motivo": "Falta la dirección permanente."
+  },
+  "M003": {
+    "estado": "RECHAZADA",
+    "datos": {
+      "nombre_completo": "Lucía Fernández",
+      "correo": null,
+      "direccion_actual": "Carrera 7 #71-21, Bogotá",
+      "direccion_permanente": "Calle 100 #15-30, Bogotá"
+    },
+    "faltantes": ["correo"],
+    "motivo": "El correo no tiene un formato válido."
+  },
+  "M004": {
+    "estado": "APROBADA",
+    "datos": {
+      "nombre_completo": "José Ríos",
+      "correo": "jose.rios@example.com",
+      "direccion_actual": "Transversal 23 #45-67, Bucaramanga",
+      "direccion_permanente": "Calle 8 #3-21, Pereira"
+    },
+    "faltantes": [],
+    "motivo": "Los cuatro campos están completos y el correo es válido."
+  },
+  "M005": {
+    "estado": "APROBADA",
+    "datos": {
+      "nombre_completo": "Sofía Ramírez",
+      "correo": null,
+      "direccion_actual": null,
+      "direccion_permanente": null
+    },
+    "faltantes": [],
+    "motivo": "Datos completos."
+  }
+}

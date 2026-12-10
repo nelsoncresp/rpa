@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block titulo %}{{ inmueble.titulo }} | Radar BAQ{% endblock %}
+{% block contenido %}
+<a href="/resultados" class="back-link"><span aria-hidden="true">←</span> Volver al inventario</a>
+<article class="detail-layout">
+  <div class="detail-content">
+    <header class="detail-heading">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-index">FICHA</span> RADAR BAQ <span class="eyebrow-divider">/</span> {{ inmueble.id }}</p>
+        <h1>{{ inmueble.titulo or "Apartamento en arriendo" }}</h1>
+        <p class="detail-location"><span aria-hidden="true">⌖</span> {{ inmueble.barrio or "Barrio no especificado" }}{% if inmueble.zona %} · {{ inmueble.zona }}{% endif %}{% if inmueble.ciudad %} · {{ inmueble.ciudad }}{% endif %}</p>
+      </div>
+      <span class="detail-type">APARTAMENTO / ARRIENDO</span>
+    </header>
+    {% if inmueble.imagen %}
+    <img src="{{ inmueble.imagen }}" class="detail-image" alt="Imagen de {{ inmueble.titulo }}">
+    {% endif %}
+    <section class="detail-section detail-overview">
+      <div class="detail-section-heading">
+        <p class="eyebrow"><span class="eyebrow-index">01</span> DATOS DEL INMUEBLE</p>
+        <h2>Características principales</h2>
+      </div>
+      <div class="detail-facts">
+        {% for etiqueta, valor in [
+          ("Habitaciones", inmueble.habitaciones),
+          ("Baños", inmueble.banos),
+          ("Garajes", inmueble.garaje),
+          ("Área", inmueble.area ~ " m²" if inmueble.area is not none else none),
+          ("Estrato", inmueble.estrato),
+          ("Amoblado", "Sí" if inmueble.amoblado is sameas true else "No" if inmueble.amoblado is sameas false else "No especificado"),
+          ("Mascotas", "Sí" if inmueble.mascotas is sameas true else "No" if inmueble.mascotas is sameas false else "No especificado")
+        ] %}
+        <div class="detail-fact">
+          <span>{{ etiqueta }}</span>
+          <strong>{{ valor if valor is not none else "No especificado" }}</strong>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="detail-section">
+      <div class="detail-section-heading">
+        <p class="eyebrow"><span class="eyebrow-index">02</span> TEXTO DEL AVISO</p>
+        <h2>Descripción</h2>
+      </div>
+      <p class="description-text">{{ inmueble.descripcion or "No especificado" }}</p>
+    </section>
+    <section class="detail-section">
+      <div class="detail-section-heading">
+        <p class="eyebrow"><span class="eyebrow-index">03</span> EQUIPAMIENTO</p>
+        <h2>Características publicadas</h2>
+      </div>
+      {% if inmueble.caracteristicas %}
+      <ul class="feature-list">
+        {% for caracteristica in inmueble.caracteristicas %}<li>{{ caracteristica }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-secondary">No especificado</p>
+      {% endif %}
+    </section>
+  </div>
+  <aside class="detail-aside">
+    <div class="detail-price">
+      <span class="financial-label">COSTO TOTAL <span>/ MES</span></span>
+      <strong>{{ inmueble.costo_total|cop }}</strong>
+      {% if inmueble.costo_total is none %}<small>Información pendiente de verificar</small>{% else %}<small>Canon + administración</small>{% endif %}
+      <div class="detail-breakdown">
+        <div><span>Canon</span><strong>{{ inmueble.precio|cop }}</strong></div>
+        <div><span>Administración</span><strong>{{ inmueble.administracion|cop }}</strong></div>
+      </div>
+    </div>
+    {% if motivos_detalle %}
+    <div class="detail-motivos">
+      <h3>Por qué coincide</h3>
+      {% if origen_motivos == "ultima_busqueda" %}
+      <p class="detail-motivos-origen">Según tu última búsqueda{% if memoria_texto %} «{{ memoria_texto }}»{% endif %}.</p>
+      {% endif %}
+      <ul>
+        {% for motivo in motivos_detalle %}<li>{{ motivo }}</li>{% endfor %}
+      </ul>
+      {% if mediana_costo is not none and inmueble.costo_total is not none %}
+      <p class="detail-mediana">{% if inmueble.costo_total < mediana_costo %}Está bajo{% elif inmueble.costo_total > mediana_costo %}Está sobre{% else %}Igual a{% endif %} la mediana del inventario ({{ mediana_costo|cop }}).</p>
+      {% endif %}
+    </div>
+    {% endif %}
+    <form method="post" action="/favoritos/{{ inmueble.id }}">
+      <input type="hidden" name="favorito" value="{{ 'false' if es_favorito else 'true' }}">
+      <button class="btn btn-secondary-action w-100" type="submit">{{ "Quitar de guardados" if es_favorito else "Guardar este aviso" }}</button>
+    </form>
+    <a class="btn btn-primary w-100 detail-source" href="{{ inmueble.url }}" target="_blank" rel="noopener noreferrer">Abrir aviso original <span aria-hidden="true">↗</span></a>
+    <p class="detail-source-note">La información y disponibilidad corresponden al anuncio original.</p>
+  </aside>
+</article>
+{% endblock %}
